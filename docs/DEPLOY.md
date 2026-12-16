@@ -129,6 +129,36 @@ on the next fire, from the Sheet, with no script editor access needed.
 
 ---
 
+## Step 11 — the iPhone widget
+
+Independent of the trigger: the widget reads whatever is in the sheet, so it works whether the
+sync is automated or you are still running it by hand.
+
+1. **Settings tab → `Widget Token`** — put any long random string in it. Blank means the endpoint
+   refuses every request, so this is not optional.
+2. **Extensions → Apps Script → Deploy → New deployment → Web app.**
+   - *Execute as:* **Me**
+   - *Who has access:* **Anyone with the link**
+   - Deploy, authorise, copy the `/exec` URL.
+3. **Check it before touching the phone.** Open in a browser:
+   `<your /exec URL>?token=<your token>` — you should get JSON with `safePerDay`, `spent`,
+   `budget` and `categories`. Without the token you should get `{"error":"unauthorised"}`.
+   If you get *that* with the token, the Settings value and the URL disagree.
+4. **iPhone:** install [Scriptable](https://scriptable.app) (free), make a new script named
+   `Finance`, paste `ios/finance-widget.js`, fill in `ENDPOINT` and `TOKEN` at the top.
+5. Home screen → long press → **+** → Scriptable → pick a size → choose the `Finance` script.
+   Small shows safe-to-spend per day; medium shows spend against budget plus top categories.
+
+**Re-deploying after a code change:** Deploy → Manage deployments → edit the existing one → new
+version. Creating a *new* deployment mints a different URL and the widget keeps reading the old
+frozen code.
+
+**The URL is a credential.** Anyone holding URL + token reads your spending. It is read-only —
+`doGet` writes nothing — but treat it like a password. To rotate, change `Widget Token` in Settings
+and update the widget; no re-deploy needed.
+
+---
+
 ## Settings keys the code reads
 
 Absent keys fall back to the default, so you only need the ones you want to change.
